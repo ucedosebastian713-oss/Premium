@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PREDICCI&Oacute;N DE F&Uacute;TBOL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b141e;
+            --card-bg: #16212e;
+            --accent-cyan: #00f2ff;
+            --accent-green: #00ff88;
+            --accent-yellow: #f4d03f;
+            --accent-red: #ff4b5c;
+            --text-main: #e0e0e0;
+            --shadow-inner: inset 4px 4px 8px #0d151d, inset -4px -4px 8px #1f2d3f;
+            --shadow-glow: 0 0 15px rgba(0, 242, 255, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-shadow: var(--shadow-glow);
+        }
+
+        .team-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 8px 8px 16px #080d13, -4px -4px 12px #1e2c3d;
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .team-card.visitor { border-left-color: var(--accent-yellow); }
+
+        .team-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-size: 0.7rem;
+            margin-bottom: 5px;
+            color: #8899a6;
+        }
+
+        input {
+            width: 80%;
+            background: var(--bg-color);
+            border: none;
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            box-shadow: var(--shadow-inner);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #00f2ff, #0072ff);
+            color: #000;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(0, 242, 255, 0.4);
+            transition: 0.3s;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .market-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 4px 4px 10px #080d13;
+        }
+
+        .market-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+        }
+
+        .results-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .stat-circle {
+            position: relative;
+            width: 70px;
+            height: 70px;
+        }
+
+        .stat-circle svg {
+            width: 70px;
+            height: 70px;
+            transform: rotate(-90deg);
+        }
+
+        .stat-circle circle {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+        }
+
+        .circle-bg { stroke: #1b2633; }
+        .circle-progress {
+            stroke: var(--accent-green);
+            stroke-dasharray: 201;
+            stroke-dashoffset: 201;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .stat-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .suggestion-box {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px dashed var(--accent-green);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .suggestion-box h3 {
+            margin: 0;
+            color: var(--accent-green);
+            font-size: 0.9rem;
+        }
+
+        #top-results {
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        #top-results li {
+            background: rgba(255, 255, 255, 0.03);
+            margin: 5px 0;
+            padding: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Predicci&oacute;n de F&uacute;tbol</h1>
+
+    <div class="team-card">
+        <div class="team-title"> EQUIPO LOCAL</div>
+        <div class="grid-inputs">
+            <div class="input-group">
+                <label>PARTIDOS</label>
+                <input type="number" id="loc_pj" value="10">
+            </div>
+            <div class="input-group">
+                <label>GOLES A.</label>
+                <input type="number" id="loc_ga" value="20">
+            </div>
+            <div class="input-group">
+                <label>GOLES R.</label>
+                <input type="number" id="loc_gr" value="10">
+            </div>
+        </div>
+    </div>
+
+    <div class="team-card visitor">
+        <div class="team-title"> EQUIPO VISITANTE</div>
+        <div class="grid-inputs">
+            <div class="input-group">
+                <label>PARTIDOS</label>
+                <input type="number" id="vis_pj" value="10">
+            </div>
+            <div class="input-group">
+                <label>GOLES A.</label>
+                <input type="number" id="vis_ga" value="25">
+            </div>
+            <div class="input-group">
+                <label>GOLES R.</label>
+                <input type="number" id="vis_gr" value="8">
+            </div>
+        </div>
+    </div>
+
+    <button onclick="calcular()"> CALCULAR PREDICCI&Oacute;N</button>
+
+    <div id="results-area" style="display: none;">
+        <div class="market-grid">
+            <div class="market-card">
+                <div class="market-label">GANADOR (1X2)</div>
+                <div class="results-row">
+                    <div class="input-group">
+                        <div class="stat-circle" id="c_local"></div>
+                        <span>LOCAL</span>
+                    </div>
+                    <div class="input-group">
+                        <div class="stat-circle" id="c_empate"></div>
+                        <span>EMPATE</span>
+                    </div>
+                    <div class="input-group">
+                        <div class="stat-circle" id="c_visita"></div>
+                        <span>VISITA</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="market-card">
+                <div class="market-label">GOLES (+/- 2.5)</div>
+                <div class="results-row">
+                    <div class="input-group">
+                        <div class="stat-circle" id="c_over"></div>
+                        <span>OVER 2.5</span>
+                    </div>
+                    <div class="input-group">
+                        <div class="stat-circle" id="c_under"></div>
+                        <span>UNDER 2.5</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="market-card">
+                <div class="market-label">AMBOS MARCAN (BTTS)</div>
+                <div class="results-row">
+                    <div class="input-group">
+                        <div class="stat-circle" id="c_bttsi"></div>
+                        <span>S&Iacute;</span>
+                    </div>
+                    <div class="input-group">
+                        <div class="stat-circle" id="c_bttno"></div>
+                        <span>NO</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="market-card">
+                <div class="market-label">TOP 5 RESULTADOS EXACTOS</div>
+                <ul id="top-results"></ul>
+            </div>
+        </div>
+
+        <div class="suggestion-box">
+            <h3> SUGERENCIA AUTOM&Aacute;TICA</h3>
+            <p id="final-advice" style="font-weight: bold; font-size: 1.2rem;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function factorial(n) {
+        if (n === 0) return 1;
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+    }
+
+    function poisson(lambda, k) {
+        return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
+    }
+
+    function createCircle(id, percent) {
+        let color = percent > 60 ? '#00ff88' : (percent > 40 ? '#f4d03f' : '#ff4b5c');
+        const offset = 201 - (201 * percent / 100);
+        document.getElementById(id).innerHTML = `
+            <svg>
+                <circle class="circle-bg" cx="35" cy="35" r="32"></circle>
+                <circle class="circle-progress" cx="35" cy="35" r="32" 
+                    style="stroke-dashoffset: ${offset}; stroke: ${color}"></circle>
+            </svg>
+            <div class="stat-value">${percent}%</div>
+        `;
+    }
+
+    function calcular() {
+        const l_pj = parseFloat(document.getElementById('loc_pj').value);
+        const l_ga = parseFloat(document.getElementById('loc_ga').value);
+        const l_gr = parseFloat(document.getElementById('loc_gr').value);
+        const v_pj = parseFloat(document.getElementById('vis_pj').value);
+        const v_ga = parseFloat(document.getElementById('vis_ga').value);
+        const v_gr = parseFloat(document.getElementById('vis_gr').value);
+
+        const lambda_l = ((l_ga / l_pj) + (v_gr / v_pj)) / 2;
+        const lambda_v = ((v_ga / v_pj) + (l_gr / l_pj)) / 2;
+
+        let prob_l = 0, prob_e = 0, prob_v = 0, over25 = 0, btts_si = 0;
+        let scores = [];
+
+        for (let i = 0; i < 7; i++) {
+            for (let j = 0; j < 7; j++) {
+                let p_score = poisson(lambda_l, i) * poisson(lambda_v, j);
+                if (i > j) prob_l += p_score;
+                else if (i === j) prob_e += p_score;
+                else prob_v += p_score;
+                if (i + j > 2.5) over25 += p_score;
+                if (i > 0 && j > 0) btts_si += p_score;
+                scores.push({ s: i + " - " + j, p: p_score });
+            }
+        }
+
+        document.getElementById('results-area').style.display = 'block';
+        createCircle('c_local', (prob_l * 100).toFixed(1));
+        createCircle('c_empate', (prob_e * 100).toFixed(1));
+        createCircle('c_visita', (prob_v * 100).toFixed(1));
+        createCircle('c_over', (over25 * 100).toFixed(1));
+        createCircle('c_under', ((1 - over25) * 100).toFixed(1));
+        createCircle('c_bttsi', (btts_si * 100).toFixed(1));
+        createCircle('c_bttno', ((1 - btts_si) * 100).toFixed(1));
+
+        scores.sort((a, b) => b.p - a.p);
+        const topList = document.getElementById('top-results');
+        topList.innerHTML = '';
+        scores.slice(0, 5).forEach(sc => {
+            topList.innerHTML += "<li><span>" + sc.s + "</span> <span>" + (sc.p * 100).toFixed(1) + "%</span></li>";
+        });
+
+        const targets = [
+            { n: 'GANA LOCAL', v: prob_l },
+            { n: 'GANA VISITANTE', v: prob_v },
+            { n: 'OVER 2.5', v: over25 },
+            { n: 'UNDER 2.5', v: 1 - over25 },
+            { n: 'BTTS S&Iacute;', v: btts_si },
+            { n: 'BTTS NO', v: 1 - btts_si }
+        ];
+        const best = targets.reduce((max, obj) => obj.v > max.v ? obj : max);
+        document.getElementById('final-advice').innerHTML = best.n + " (" + (best.v * 100).toFixed(1) + "%)";
+    }
+</script>
+
+</body>
+</html>
